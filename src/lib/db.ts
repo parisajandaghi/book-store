@@ -161,12 +161,17 @@ function initDatabase(instance: DatabaseSync) {
     VALUES (1, 'کتاب سرا', 'support@bookstore.com', '021-12345678', 200000, 2000000);
   `);
 
-  try {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
+
+  if (adminEmail) {
     const makeAdmin = instance.prepare(
       `UPDATE users SET role = 'ADMIN' WHERE email = ?`,
     );
-    makeAdmin.run("parisajandaghi6831@gmail.com");
-  } catch {}
+
+    makeAdmin.run(adminEmail);
+  } else {
+    console.warn("ADMIN_EMAIL is not configured.");
+  }
 }
 
 const db = new Proxy({} as DatabaseSync, {
